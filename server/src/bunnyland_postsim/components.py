@@ -48,6 +48,21 @@ class ParcelComponent(Component):
 
 
 @dataclass(frozen=True)
+class MailInteractionComponent(Component):
+    """Private recipient interaction state for a delivered piece of mail.
+
+    The optional defaults deliberately make persisted mail created before this component
+    existed behave as unread and unopened.  ``read_by_id`` binds disclosure and follow-up
+    actions to the recipient who actually read the mail.
+    """
+
+    read_by_id: str | None = None
+    read_at_epoch: int | None = None
+    unpacked_at_epoch: int | None = None
+    last_replied_at_epoch: int | None = None
+
+
+@dataclass(frozen=True)
 class MailInTransitComponent(Component):
     """Routing + lifecycle state for a posted piece of mail, until it is delivered.
 
@@ -90,6 +105,7 @@ __all__ = [
     "DEFAULT_TTL_TICKS",
     "CourierComponent",
     "LetterComponent",
+    "MailInteractionComponent",
     "MailInTransitComponent",
     "MailboxComponent",
     "ParcelComponent",

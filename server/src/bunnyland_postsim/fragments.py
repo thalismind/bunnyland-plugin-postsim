@@ -12,10 +12,17 @@ Lines are collected, de-duplicated, and returned sorted so the output is determi
 
 from __future__ import annotations
 
+from bunnyland.core import contents, reachable_ids
+from bunnyland.simpacks.gardensim.mechanics import MailComponent as GardenMailComponent
 from relics import Entity, World
 
 from .bulletins import boards_in_room, latest_edition, notices_on_board
-from .components import LetterComponent, MailInTransitComponent, ParcelComponent
+from .components import (
+    LetterComponent,
+    MailInteractionComponent,
+    MailInTransitComponent,
+    ParcelComponent,
+)
 from .gazette_components import BulletinNoticeComponent, GossipSheetComponent
 from .mailboxes import mail_in_mailbox, mailboxes_in_room
 from .spatial import room_of
@@ -27,11 +34,11 @@ _FRAGMENT_LIMIT = 3
 def postsim_fragments(world: World, character: Entity) -> list[str]:
     if character is None:
         return []
+    character_id = str(character.id)
+    lines = _private_mail_fragments(world, character)
     room = room_of(world, character.id)
     if room is None:
-        return []
-    character_id = str(character.id)
-    lines: list[str] = []
+        return sorted(dict.fromkeys(lines))
     for mailbox in mailboxes_in_room(world, room):
         mail = mail_in_mailbox(world, mailbox)
         delivered = [item for item in mail if not item.has_component(MailInTransitComponent)]
@@ -43,6 +50,45 @@ def postsim_fragments(world: World, character: Entity) -> list[str]:
             noun = "parcel" if item.has_component(ParcelComponent) else "letter"
             lines.append(f"A {noun} for you has arrived in the mailbox here.")
     return sorted(dict.fromkeys(lines))
+
+
+def _private_mail_fragments(world: World, character: Entity) -> list[str]:
+    """Describe unread mail and ready attachments without disclosing message bodies."""
+    lines: list[str] = []
+    character_id = str(character.id)
+    candidate_ids = set(contents(character))
+    candidate_ids.update(reachable_ids(world, character))
+    for mail_id in sorted(candidate_ids, key=lambda item: (item.prefab, item.sequence)):
+        if not world.has_entity(mail_id):
+            continue
+        mail = world.get_entity(mail_id)
+        is_letter = mail.has_component(LetterComponent)
+        is_legacy = mail.has_component(GardenMailComponent)
+        if not is_letter and not is_legacy:
+            continue
+        if is_letter:
+            letter = mail.get_component(LetterComponent)
+            if letter.addressee_id != character_id:
+                continue
+        interaction = (
+            mail.get_component(MailInteractionComponent)
+            if mail.has_component(MailInteractionComponent)
+            else MailInteractionComponent()
+        )
+        if interaction.read_by_id != character_id or interaction.read_at_epoch is None:
+            noun = "parcel" if mail.has_component(ParcelComponent) else "mail"
+            lines.append(f"Unread {noun} {mail.id} is ready to read.")
+            continue
+        if interaction.unpacked_at_epoch is not None:
+            continue
+        if is_letter and mail.has_component(ParcelComponent):
+            if mail.get_component(ParcelComponent).wrapped_item_id:
+                lines.append(f"Mail {mail.id} has an attachment ready to unpack.")
+        elif is_legacy:
+            legacy = mail.get_component(GardenMailComponent)
+            if not legacy.claimed:
+                lines.append(f"Mail {mail.id} is ready to unpack.")
+    return lines
 
 
 def bulletin_fragments(world: World, character: Entity) -> list[str]:

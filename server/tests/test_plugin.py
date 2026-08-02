@@ -11,6 +11,7 @@ from bunnyland_postsim import (
     GossipSheetComponent,
     LetterComponent,
     MailboxComponent,
+    MailInteractionComponent,
     MailInTransitComponent,
     NewsdeskComponent,
     ParcelComponent,
@@ -38,6 +39,7 @@ def test_plugin_declares_its_contributions():
         LetterComponent,
         ParcelComponent,
         MailInTransitComponent,
+        MailInteractionComponent,
         MailboxComponent,
         CourierComponent,
         GazetteComponent,
@@ -56,7 +58,7 @@ def test_plugin_declares_its_contributions():
 
 def test_plugin_version():
     plugin = _plugins()[0]
-    assert plugin.version == "0.2.0"
+    assert plugin.version == "0.3.0"
 
 
 def test_plugin_recommends_wildsim_synergy():
@@ -74,6 +76,9 @@ def test_plugin_applies_and_registers_verbs():
         "write-letter",
         "send-parcel",
         "check-mail",
+        "read-mail",
+        "unpack-mail",
+        "reply-mail",
         "post-notice",
         "read-board",
     } <= command_types
@@ -89,7 +94,25 @@ def test_plugin_installs_both_service_factories():
 def test_plugin_typed_events_registered():
     plugin = _plugins()[0]
     names = {event.__name__ for event in plugin.commands.typed_events}
-    assert {"GazettePublishedEvent", "NoticePostedEvent", "BoardReadEvent"} <= names
+    assert {
+        "GazettePublishedEvent",
+        "NoticePostedEvent",
+        "BoardReadEvent",
+        "MailReadEvent",
+        "MailUnpackedEvent",
+        "MailRepliedEvent",
+    } <= names
+
+
+def test_mail_collection_and_interaction_action_costs():
+    plugin = _plugins()[0]
+    definitions = {
+        definition.command_type: definition for definition in plugin.commands.action_definitions
+    }
+    assert definitions["check-mail"].cost.action == 0
+    assert definitions["read-mail"].cost.action == 0
+    assert definitions["unpack-mail"].cost.action == 0
+    assert definitions["reply-mail"].cost.action == 1
 
 
 def test_apply_installs_gazette_press():

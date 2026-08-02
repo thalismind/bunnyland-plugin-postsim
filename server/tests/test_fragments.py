@@ -11,7 +11,7 @@ from bunnyland.core import (
 )
 
 from bunnyland_postsim import postsim_fragments, spawn_letter, spawn_mailbox, spawn_parcel
-from bunnyland_postsim.components import MailInTransitComponent
+from bunnyland_postsim.components import MailInteractionComponent, MailInTransitComponent
 from bunnyland_postsim.fragments import bulletin_fragments
 from bunnyland_postsim.gazette_components import BulletinNoticeComponent, GossipSheetComponent
 from bunnyland_postsim.prefabs import spawn_bulletin_board
@@ -110,6 +110,55 @@ def test_postsim_fragments_none_or_roomless_character_is_empty():
     actor = WorldActor()
     assert postsim_fragments(actor.world, None) == []
     assert postsim_fragments(actor.world, _loose_character(actor.world)) == []
+
+
+def test_collected_mail_prompt_shows_unread_state_without_body():
+    actor = WorldActor()
+    room = _room(actor.world)
+    reader = _character(actor.world, room, "Kell")
+    letter = spawn_letter(
+        actor.world,
+        text="The treasure is beneath the bridge.",
+        sender_id="character_99",
+        addressee_id=str(reader.id),
+    )
+    reader.add_relationship(Contains(mode=ContainmentMode.INVENTORY), letter.id)
+
+    lines = postsim_fragments(actor.world, reader)
+
+    assert f"Unread mail {letter.id} is ready to read." in lines
+    assert all("treasure" not in line for line in lines)
+    observer = _character(actor.world, room, "Vin")
+    assert all(str(letter.id) not in line for line in postsim_fragments(actor.world, observer))
+
+
+def test_read_parcel_prompt_shows_attachment_readiness_then_clears_after_unpack():
+    actor = WorldActor()
+    room = _room(actor.world)
+    reader = _character(actor.world, room, "Kell")
+    parcel = spawn_parcel(
+        actor.world,
+        text="Enjoy.",
+        sender_id="character_99",
+        addressee_id=str(reader.id),
+        wrapped_item_id="item_42",
+    )
+    reader.add_relationship(Contains(mode=ContainmentMode.INVENTORY), parcel.id)
+    parcel.remove_component(MailInteractionComponent)
+    parcel.add_component(
+        MailInteractionComponent(read_by_id=str(reader.id), read_at_epoch=10)
+    )
+
+    assert f"Mail {parcel.id} has an attachment ready to unpack." in postsim_fragments(
+        actor.world, reader
+    )
+    parcel.remove_component(MailInteractionComponent)
+    parcel.add_component(
+        MailInteractionComponent(
+            read_by_id=str(reader.id), read_at_epoch=10, unpacked_at_epoch=11
+        )
+    )
+    assert all(str(parcel.id) not in line for line in postsim_fragments(actor.world, reader))
 
 
 def test_bulletin_fragments_none_roomless_or_boardless_is_empty():

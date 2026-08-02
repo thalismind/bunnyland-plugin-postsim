@@ -32,15 +32,18 @@ bunnyland serve --module bunnyland_postsim
 ## What it contributes
 
 - **Components** — `LetterComponent`, `ParcelComponent`, `MailInTransitComponent`,
-  `MailboxComponent`, `CourierComponent`.
+  `MailInteractionComponent`, `MailboxComponent`, `CourierComponent`.
 - **A courier consequence** (`PostConsequence`) that ages in-transit mail, walks couriers one
   room-hop per tick along a deterministic BFS over `ExitTo`, and delivers mail into the
   addressee's mailbox — emitting `MailDeliveredEvent`/`MailReturnedEvent` and a
   `ControllerOutboxMessageComponent` notice.
-- **Prompt fragments** (`postsim_fragments`) reporting mail waiting in the room's mailbox.
+- **Prompt fragments** (`postsim_fragments`) reporting delivered mail, unread collected mail,
+  and attachments ready to unpack. Letter bodies only appear in private `MailReadEvent` data.
 - **A worldgen hook** (`PostWorldgenHook`) placing a mailbox in generated settlements and a
   courier in the first one.
-- **Three verbs** — `write-letter`, `send-parcel`, `check-mail` — usable by any character.
+- **Six verbs** — `write-letter`, `send-parcel`, `check-mail`, `read-mail`, `unpack-mail`, and
+  `reply-mail` — usable by any character. Collection, reading, and unpacking are free; writing,
+  posting, and replying use routine effort.
 - **Spawn factories** — `spawn_mailbox`, `spawn_courier`, `spawn_letter`, `spawn_parcel`.
 
 ### Mechanics detail
@@ -52,3 +55,21 @@ bunnyland serve --module bunnyland_postsim
   `valence` and warms the sender <-> recipient `SocialBond` both directions.
 - **Return to sender** — `should_return` bounces mail that has outlived `ttl_ticks` or whose
   destination is unreachable; the courier carries it home and re-addresses it to the sender.
+- **Reading and replies** — `check-mail` collects physical mail, `read-mail` privately discloses
+  its body, and `reply-mail` creates a held addressed draft. Post the draft with `send-parcel`.
+- **Attachments** — after reading a parcel, `unpack-mail` moves its contained gift to the
+  recipient exactly once. The same action claims configured rewards from legacy Gardensim mail;
+  legacy `claim-mail` remains available and senderless Garden mail cannot be replied to.
+
+Postsim does not schedule or generate daily mail. Mail enters the lifecycle only through normal
+writing, world content, or another explicitly configured source.
+
+Example lifecycle:
+
+```text
+check-mail
+read-mail mail_id="letter_12"
+unpack-mail mail_id="letter_12"
+reply-mail mail_id="letter_12" text="Thank you. I will write again soon."
+send-parcel item_id="entity_44"
+```

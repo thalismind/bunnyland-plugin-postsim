@@ -44,6 +44,7 @@ from bunnyland.core.mutations import (
 from .components import (
     DEFAULT_TTL_TICKS,
     LetterComponent,
+    MailInteractionComponent,
     MailInTransitComponent,
     ParcelComponent,
 )
@@ -87,6 +88,7 @@ class WriteLetterHandler:
                                 sender_id=str(character_id),
                                 addressee_id=str(addressee_id),
                             ),
+                            MailInteractionComponent(),
                         ),
                         reference=letter,
                     ),

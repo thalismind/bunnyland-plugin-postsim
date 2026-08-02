@@ -46,6 +46,33 @@ class MailCheckedEvent(DomainEvent):
     mail_ids: tuple[str, ...] = ()
 
 
+class MailReadEvent(DomainEvent):
+    """A recipient privately read the contents of one piece of mail."""
+
+    mail_id: str
+    subject: str
+    body: str
+    read_at_epoch: int
+    sender_id: str | None = None
+
+
+class MailUnpackedEvent(DomainEvent):
+    """A recipient privately unpacked an attachment or legacy mail reward."""
+
+    mail_id: str
+    unpacked_at_epoch: int
+    attachment_ids: tuple[str, ...] = ()
+
+
+class MailRepliedEvent(DomainEvent):
+    """A recipient privately created an addressed reply draft."""
+
+    mail_id: str
+    reply_id: str
+    addressee_id: str
+    replied_at_epoch: int
+
+
 class GazettePublishedEvent(DomainEvent):
     """The gossip-sheet press published a new edition from the world's news."""
 
@@ -78,6 +105,9 @@ __all__ = [
     "MailCheckedEvent",
     "MailDeliveredEvent",
     "MailPostedEvent",
+    "MailReadEvent",
+    "MailRepliedEvent",
     "MailReturnedEvent",
+    "MailUnpackedEvent",
     "NoticePostedEvent",
 ]

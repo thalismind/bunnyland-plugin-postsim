@@ -133,7 +133,7 @@ CHECK_MAIL_DEF = ActionDefinition(
     title="Check mail",
     description="Collect delivered mail addressed to you from a mailbox in your room.",
     lane=Lane.WORLD,
-    cost=effort_cost(action=ActionEffort.ROUTINE),
+    cost=effort_cost(action=ActionEffort.FREE),
     arguments={
         "mailbox_id": ActionArgument(
             title="Mailbox",

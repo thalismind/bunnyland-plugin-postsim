@@ -16,6 +16,7 @@ from .components import (
     CourierComponent,
     LetterComponent,
     MailboxComponent,
+    MailInteractionComponent,
     MailInTransitComponent,
     ParcelComponent,
 )
@@ -27,7 +28,10 @@ from .events import (
     MailCheckedEvent,
     MailDeliveredEvent,
     MailPostedEvent,
+    MailReadEvent,
+    MailRepliedEvent,
     MailReturnedEvent,
+    MailUnpackedEvent,
     NoticePostedEvent,
 )
 from .fragments import bulletin_fragments, postsim_fragments
@@ -43,6 +47,10 @@ from .gazette_components import (
 )
 from .install import install_postsim
 from .integration_3d import install_postsim_3d
+from .interactions import (
+    MAIL_INTERACTION_ACTION_DEFINITIONS,
+    MAIL_INTERACTION_ACTION_HANDLERS,
+)
 from .letters import LETTER_ACTION_DEFINITIONS, LETTER_ACTION_HANDLERS
 from .mailboxes import MAILBOX_ACTION_DEFINITIONS, MAILBOX_ACTION_HANDLERS
 
@@ -53,7 +61,7 @@ def plugin() -> Plugin:
     return Plugin(
         id=PLUGIN_ID,
         name="Bunnyland Postsim",
-        version="0.2.0",
+        version="0.3.0",
         default_enabled=True,
         # Optional synergy: wildsim's hunt/predator events flavour the gossip sheet when present.
         dependencies=DependencyContribution(
@@ -64,6 +72,7 @@ def plugin() -> Plugin:
                 LetterComponent,
                 ParcelComponent,
                 MailInTransitComponent,
+                MailInteractionComponent,
                 MailboxComponent,
                 CourierComponent,
                 GazetteComponent,
@@ -78,11 +87,13 @@ def plugin() -> Plugin:
             action_handlers=(
                 *LETTER_ACTION_HANDLERS,
                 *MAILBOX_ACTION_HANDLERS,
+                *MAIL_INTERACTION_ACTION_HANDLERS,
                 *BULLETIN_ACTION_HANDLERS,
             ),
             action_definitions=(
                 *LETTER_ACTION_DEFINITIONS,
                 *MAILBOX_ACTION_DEFINITIONS,
+                *MAIL_INTERACTION_ACTION_DEFINITIONS,
                 *BULLETIN_ACTION_DEFINITIONS,
             ),
             typed_events=(
@@ -91,6 +102,9 @@ def plugin() -> Plugin:
                 MailDeliveredEvent,
                 MailReturnedEvent,
                 MailCheckedEvent,
+                MailReadEvent,
+                MailUnpackedEvent,
+                MailRepliedEvent,
                 GazettePublishedEvent,
                 NoticePostedEvent,
                 BoardReadEvent,

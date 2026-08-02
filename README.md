@@ -13,7 +13,11 @@ same room at the same time.
   another character; `send-parcel` posts a held letter into a mailbox and can wrap a held gift
   to send along.
 - **Mailboxes** — a `MailboxComponent` container per room: mail is dropped in to be sent, and
-  delivered mail waits in the addressee's mailbox until they `check-mail`.
+  delivered mail waits in the addressee's mailbox until they use the free `check-mail` action.
+- **Private mail interaction** — `read-mail` privately discloses a collected letter,
+  `unpack-mail` transfers its attachment exactly once, and `reply-mail` creates an addressed
+  draft that can be posted normally with `send-parcel`. Prompts report unread mail and ready
+  attachments without exposing letter bodies.
 - **Couriers** — a `CourierComponent` NPC carries posted mail **across rooms over ticks** via
   the `PostConsequence`, walking a deterministic BFS over `ExitTo` and delivering to the
   addressee's mailbox on arrival.
@@ -21,6 +25,10 @@ same room at the same time.
   affect and warms the sender <-> recipient `SocialBond` both ways.
 - **Return to sender** — mail that times out (`ttl_ticks`) or whose destination is unreachable
   bounces back to its sender and is re-addressed so they can collect it.
+
+Delivery is entirely physical and event-driven. Postsim does not create scheduled or daily mail.
+Older Gardensim mail can be read and unpacked through the same lifecycle; Gardensim's legacy
+`claim-mail` action remains accepted.
 
 This repo intentionally keeps all postal work outside the main `bunnyland-server` repo.
 
@@ -34,15 +42,16 @@ This repo intentionally keeps all postal work outside the main `bunnyland-server
 
 The plugin exposes `bunnyland_postsim.bunnyland_plugins()` and contributes:
 
-- `LetterComponent`, `ParcelComponent`, `MailInTransitComponent`, `MailboxComponent`,
-  `CourierComponent`.
+- `LetterComponent`, `ParcelComponent`, `MailInTransitComponent`, `MailInteractionComponent`,
+  `MailboxComponent`, `CourierComponent`.
 - `PostConsequence` - advances each in-transit item one room-hop toward its destination every
   tick and delivers on arrival, emitting `MailDeliveredEvent`/`MailReturnedEvent` plus a
   `ControllerOutboxMessageComponent` delivery notice.
-- `postsim_fragments` - renders "there is mail in the mailbox" / "a letter for you has arrived"
-  into human and AI prompts.
+- `postsim_fragments` - reports delivered, unread, and attachment-ready state in human and AI
+  prompts without rendering mail bodies.
 - `PostWorldgenHook` - drops a mailbox into generated settlements and stations a courier.
-- `write-letter`, `send-parcel`, and `check-mail` - verbs for characters (human or AI).
+- `write-letter`, `send-parcel`, `check-mail`, `read-mail`, `unpack-mail`, and `reply-mail` -
+  verbs for characters (human or AI).
 - `spawn_mailbox`, `spawn_courier`, `spawn_letter`, `spawn_parcel` - spawn factories.
 
 ## Running

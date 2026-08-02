@@ -19,7 +19,13 @@ from bunnyland.core import (
 )
 from relics import Entity, World
 
-from .components import CourierComponent, LetterComponent, MailboxComponent, ParcelComponent
+from .components import (
+    CourierComponent,
+    LetterComponent,
+    MailboxComponent,
+    MailInteractionComponent,
+    ParcelComponent,
+)
 from .gazette_components import BulletinBoardComponent, GazetteComponent, NewsdeskComponent
 
 
@@ -75,6 +81,7 @@ def spawn_letter(
             PortableComponent(),
             HoldableComponent(slot="hand"),
             LetterComponent(text=text, sender_id=sender_id, addressee_id=addressee_id),
+            MailInteractionComponent(),
         ],
     )
     _link_into_room(world, letter, room_id)
@@ -100,6 +107,7 @@ def spawn_parcel(
             HoldableComponent(slot="hand"),
             LetterComponent(text=text, sender_id=sender_id, addressee_id=addressee_id),
             ParcelComponent(wrapped_item_id=wrapped_item_id, care_package=care_package),
+            MailInteractionComponent(),
         ],
     )
     _link_into_room(world, parcel, room_id)

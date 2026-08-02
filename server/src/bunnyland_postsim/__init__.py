@@ -11,6 +11,10 @@ press reads the shared **world history** stream and publishes editions of a
 :class:`GossipSheetComponent` gossip sheet, which characters read at :class:`BulletinBoardComponent`
 boards (``read-board``) and add their own notices to (``post-notice``). A scandalous edition
 registers a core storyteller incident, and optional wildsim events flavour the breaking news.
+
+The v3 layer completes the private mail lifecycle: collected mail can be read, attachments can
+be unpacked once, and replies become ordinary addressed drafts. Missing interaction state on
+older mail means unread, and legacy Gardensim mail remains compatible without a daily scheduler.
 """
 
 from .bulletins import (
@@ -29,6 +33,7 @@ from .components import (
     CourierComponent,
     LetterComponent,
     MailboxComponent,
+    MailInteractionComponent,
     MailInTransitComponent,
     ParcelComponent,
 )
@@ -41,7 +46,10 @@ from .events import (
     MailCheckedEvent,
     MailDeliveredEvent,
     MailPostedEvent,
+    MailReadEvent,
+    MailRepliedEvent,
     MailReturnedEvent,
+    MailUnpackedEvent,
     NoticePostedEvent,
 )
 from .fragments import bulletin_fragments, postsim_fragments
@@ -63,6 +71,13 @@ from .gazette_components import (
     Reports,
 )
 from .install import install_postsim
+from .interactions import (
+    MAIL_INTERACTION_ACTION_DEFINITIONS,
+    MAIL_INTERACTION_ACTION_HANDLERS,
+    ReadMailHandler,
+    ReplyMailHandler,
+    UnpackMailHandler,
+)
 from .letters import (
     LETTER_ACTION_DEFINITIONS,
     LETTER_ACTION_HANDLERS,
@@ -99,6 +114,8 @@ __all__ = [
     "LETTER_ACTION_HANDLERS",
     "MAILBOX_ACTION_DEFINITIONS",
     "MAILBOX_ACTION_HANDLERS",
+    "MAIL_INTERACTION_ACTION_DEFINITIONS",
+    "MAIL_INTERACTION_ACTION_HANDLERS",
     "PLUGIN_ID",
     "BoardReadEvent",
     "BulletinBoardComponent",
@@ -114,9 +131,13 @@ __all__ = [
     "MailboxComponent",
     "MailCheckedEvent",
     "MailDeliveredEvent",
+    "MailInteractionComponent",
     "MailInTransitComponent",
     "MailPostedEvent",
+    "MailReadEvent",
+    "MailRepliedEvent",
     "MailReturnedEvent",
+    "MailUnpackedEvent",
     "NewsdeskComponent",
     "NewsdeskReactor",
     "NoticePostedEvent",
@@ -126,9 +147,12 @@ __all__ = [
     "PostGenerationEnricher",
     "PostedBy",
     "ReadBoardHandler",
+    "ReadMailHandler",
     "Reports",
+    "ReplyMailHandler",
     "SendParcelHandler",
     "WriteLetterHandler",
+    "UnpackMailHandler",
     "append_breaking",
     "apply_care_package_delivery",
     "begin_return",
