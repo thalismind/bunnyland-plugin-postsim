@@ -3,6 +3,29 @@ name = "bunnyland-postsim"
 version = "0.1.0"
 description = "Out-of-tree Bunnyland plugin: letters, parcels, mailboxes, and couriers that carry mail across rooms over ticks, with care packages and return-to-sender."
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+authors = [
+    { name = "Thalis Mind" },
+]
+keywords = [
+    "bunnyland",
+    "ecs",
+    "mail",
+    "plugin",
+    "simulation",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Games/Entertainment :: Simulation",
+]
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "bunnyland>=1.0.0,<2",
@@ -12,6 +35,11 @@ dependencies = [
 
 [project.optional-dependencies]
 3d = ["bunnyland-3d>=0.3.0"]
+
+[project.urls]
+Documentation = "https://github.com/thalismind/bunnyland-plugin-postsim#readme"
+Issues = "https://github.com/thalismind/bunnyland-plugin-postsim/issues"
+Repository = "https://github.com/thalismind/bunnyland-plugin-postsim"
 
 [project.entry-points."bunnyland.plugins"]
 "bunnyland.postsim" = "bunnyland_postsim.plugin:bunnyland_plugins"
